@@ -12,10 +12,20 @@
   <a href="LICENSE">Apache-2.0</a>
 </p>
 
-<p align="center"><a href="https://github.com/facadefish/prune-skill/actions/workflows/ci.yml"><img src="https://github.com/facadefish/prune-skill/actions/workflows/ci.yml/badge.svg" alt="Windows, macOS, and Linux CI status"></a></p>
+<p align="center"><a href="https://github.com/facadefish/prune-skill/actions/workflows/ci.yml"><img src="https://github.com/facadefish/prune-skill/actions/workflows/ci.yml/badge.svg" alt="Windows, macOS, and Linux CI status"></a> <a href="package.json"><img src="https://img.shields.io/badge/Node.js-22.19%2B-3c873a?style=flat-square" alt="Node.js 22.19+"></a> <a href="LICENSE"><img src="https://img.shields.io/badge/license-Apache--2.0-527968?style=flat-square" alt="Apache-2.0"></a> <img src="https://img.shields.io/badge/network-127.0.0.1%20only-2f6f4e?style=flat-square" alt="Loopback only"> <a href="https://github.com/facadefish/prune-skill/releases/latest"><img src="https://img.shields.io/github/v/release/facadefish/prune-skill?style=flat-square" alt="Latest release"></a></p>
 
 > Prune does not edit a skill merely because an agent recommends it. The agent prepares a frozen plan; you inspect it in a local workbench and explicitly select **Apply** before a real file or supported plugin setting changes.
 
+<a id="toc"></a>
+## Contents
+
+| Understand it | Run it | Boundaries and upkeep |
+| --- | --- | --- |
+| [What it does](#what) | [Get started](#start) | [Compatibility and limits](#limits) |
+| [How it works](#how) | [Safe demo](#demo) | [Develop](#dev) |
+| [FAQ](#faq) | | |
+
+<a id="what"></a>
 ## What it does
 
 | Capability | Result |
@@ -27,6 +37,7 @@
 
 ![Prune workflow](media/workflow.svg)
 
+<a id="start"></a>
 ## Get started
 
 You need **Node.js 22.19+**, a local browser, and an agent that loads skills. Prune has no npm runtime dependencies, model API key, cloud service, or telemetry. The agent makes semantic judgments; bundled scripts freeze plans and run the local workbench.
@@ -46,6 +57,7 @@ You need **Node.js 22.19+**, a local browser, and an agent that loads skills. Pr
 
 An audit leaves evaluated originals untouched. If you ask for an implementation, the agent prepares complete candidates first; you still make the final workbench selection.
 
+<a id="demo"></a>
 ### Try a safe demo
 
 From the repository root:
@@ -57,6 +69,7 @@ node skills/prune/scripts/prune.mjs serve --run .prune-demo/run
 
 Open the **complete localhost URL** printed by `serve`. The demo operates only on generated fixtures inside `.prune-demo/`, so you can explore recommendations, diffs, Apply, and Restore without touching installed skills. Stop the service with `Ctrl+C`. Do not share the full URL: its fragment contains the local session token.
 
+<a id="how"></a>
 ## How it works
 
 ```text
@@ -71,6 +84,7 @@ For integrations, use `prepare --input <plan.json> --out <new-run-directory>` an
 
 The UI separates **accepted advice**, **verified disk/host configuration**, and **loading in the current model session**. One is not proof of another.
 
+<a id="limits"></a>
 ## Compatibility and limits
 
 - **Operating systems:** Standard-library Node.js runtime; [CI](.github/workflows/ci.yml) tests and builds both language packages on Windows, macOS, and Linux. Filesystem and symlink behavior can vary; rely on readback and explicit error states.
@@ -79,6 +93,25 @@ The UI separates **accepted advice**, **verified disk/host configuration**, and 
 - **Authority:** Preparation does not authorize mutation. The user must select and Apply the current frozen plan, and initiate Restore separately. Plugin uninstall, updates, and internal rewrites are unsupported.
 - **Evidence:** Tests establish specific operation/restore behavior, not that a reviewed skill improves model performance or that a running model session hot-reloaded a changed file.
 
+<a id="faq"></a>
+## FAQ
+
+**Does Prune upload my skill content?**
+No. The workbench binds to `127.0.0.1` with a random port and a per-run token; there is no telemetry or automatic upload, and real plans, history and tokens never ship in the repository or release archives.
+
+**Do I need a model API key?**
+No. Semantic judgment is done by the agent you already use; Prune has no npm runtime dependencies.
+
+**Will it change my files on its own?**
+No. The agent only freezes a plan; a real write happens after you select items in the workbench and press **Apply**, and the result is read back and can be restored.
+
+**Why does it sometimes leave advice only?**
+Plugin enable/disable runs only through a host's official interface when the target is unambiguous; otherwise the recommendation stays advice and nothing pretends to execute.
+
+**Which hosts and systems are supported?**
+Codex and Claude Code personal skills directories; CI and both language packages pass on Windows, macOS and Linux. Plugin controls are limited to supported scopes.
+
+<a id="dev"></a>
 ## Develop
 
 [`skills/prune/`](skills/prune/SKILL.md) is the complete Chinese source and shared runtime. [`locales/prune/en/`](locales/prune/en/SKILL.md) holds English instruction sources. The packager produces two standalone alternatives:

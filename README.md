@@ -12,10 +12,20 @@
   <a href="LICENSE">Apache-2.0</a>
 </p>
 
-<p align="center"><a href="https://github.com/facadefish/prune-skill/actions/workflows/ci.yml"><img src="https://github.com/facadefish/prune-skill/actions/workflows/ci.yml/badge.svg" alt="Windows、macOS、Linux CI 状态"></a></p>
+<p align="center"><a href="https://github.com/facadefish/prune-skill/actions/workflows/ci.yml"><img src="https://github.com/facadefish/prune-skill/actions/workflows/ci.yml/badge.svg" alt="Windows、macOS、Linux CI 状态"></a> <a href="package.json"><img src="https://img.shields.io/badge/Node.js-22.19%2B-3c873a?style=flat-square" alt="Node.js 22.19+"></a> <a href="LICENSE"><img src="https://img.shields.io/badge/license-Apache--2.0-527968?style=flat-square" alt="Apache-2.0"></a> <img src="https://img.shields.io/badge/network-127.0.0.1%20only-2f6f4e?style=flat-square" alt="只监听本机"> <a href="https://github.com/facadefish/prune-skill/releases/latest"><img src="https://img.shields.io/github/v/release/facadefish/prune-skill?style=flat-square" alt="最新版本"></a></p>
 
 > **一句话理解：** Prune 会帮 Agent 找出值得保留、需要改写或适合停用的指令；它把依据、候选和差异交给你审阅。只有你在工作台选择并点击 **应用所选**，真实文件或受支持的插件配置才会改变。
 
+<a id="toc"></a>
+## 目录
+
+| 先了解 | 跑一遍 | 边界与维护 |
+| --- | --- | --- |
+| [它解决什么](#what) | [3 分钟开始](#start) | [平台与边界](#limits) |
+| [工作方式](#how) | [不碰技能的演示](#demo) | [开发与发布](#dev) |
+| [常见问题](#faq) | | |
+
+<a id="what"></a>
 ## 你会得到什么
 
 | 能力 | 实际作用 |
@@ -27,6 +37,7 @@
 
 ![Prune 的审阅到恢复流程](media/workflow.svg)
 
+<a id="start"></a>
 ## 3 分钟开始
 
 **要求：** Node.js **22.19+**，支持本地 skills 的 Agent，以及本机浏览器。Prune 本身没有 npm 运行依赖、不需要模型 API key，也不向云端发送评审内容。语义判断由使用它的 Agent 完成；内置脚本负责冻结方案和执行工作台操作。
@@ -46,6 +57,7 @@
 
    只要求审查时，Prune 不写入受评原件。要求实际改写时，Agent 会先准备可审阅的完整候选；你仍须亲自在工作台选择并应用。
 
+<a id="demo"></a>
 ### 先试演示，不碰你的技能
 
 在仓库根目录运行：
@@ -57,6 +69,7 @@ node skills/prune/scripts/prune.mjs serve --run .prune-demo/run
 
 打开第二条命令输出的**完整本地链接**。演示只使用 `.prune-demo/` 中生成的临时对象；可以试点建议、差异、应用和恢复。结束服务按 `Ctrl+C`。不要公开完整链接，其中包含本地会话令牌。
 
+<a id="how"></a>
 ## 工作方式
 
 ```text
@@ -71,6 +84,7 @@ Agent 可用 `prepare --input <方案.json> --out <新工作目录>` 冻结方�
 
 **状态要分开看：** 建议被采纳、文件或宿主配置已核验、当前模型会话已重新加载，是三件不同的事。页面不会把“已点击”显示成“已生效”。
 
+<a id="limits"></a>
 ## 平台与边界
 
 - **操作系统：** 运行时使用 Node.js 标准库，Windows、macOS、Linux 的 [CI](.github/workflows/ci.yml) 测试与双语打包已通过。文件系统、符号链接和宿主配置可能因机器而异；请以实际读回状态为准。
@@ -79,6 +93,25 @@ Agent 可用 `prepare --input <方案.json> --out <新工作目录>` 冻结方�
 - **权限：** 准备方案不等于授权修改。只有用户对当前冻结方案的选择和 Apply 才能触发真实写入；Restore 同样由用户操作。不支持插件卸载、更新或内部改写。
 - **证据：** 测试验证操作与恢复，不证明某个技能一定提高模型效果；插件配置读回也不证明当前会话已热加载。
 
+<a id="faq"></a>
+## 常见问题
+
+**Q：Prune 会把我的技能内容上传到云端吗？**
+不会。工作台只监听 `127.0.0.1`，用随机端口和每次运行独立的令牌；无遥测、无自动上传，真实方案与历史记录不进入仓库或发布包。
+
+**Q：需要模型 API key 吗？**
+不需要。语义判断由你正在使用的 Agent 完成；Prune 自身没有 npm 运行依赖。
+
+**Q：它会自己动手改我的文件吗？**
+不会。Agent 只冻结方案；必须由你在工作台选择并点击「应用所选」才会写入，写入后读回核验，可按需恢复。
+
+**Q：为什么有时只给建议、不执行？**
+插件启停只在宿主官方接口可用、且目标能唯一确认时执行；否则保留建议，不假装执行。
+
+**Q：支持哪些宿主和系统？**
+Codex 与 Claude Code 的个人 skills 目录；Windows、macOS、Linux 的 CI 与双语打包均已通过。插件控制仅限受支持的作用域。
+
+<a id="dev"></a>
 ## 开发与发布
 
 中文完整包在 [`skills/prune/`](skills/prune/SKILL.md)；英文指令源在 [`locales/prune/en/`](locales/prune/en/SKILL.md)，与中文共用运行时。发布脚本从这两处构建两个独立包，不会把历史材料带进技能包。
