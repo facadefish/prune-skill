@@ -127,21 +127,40 @@ export async function demo(root, count = 40) {
   const run = path.join(root, 'run'); await prepare(input, run); return run;
 }
 
+const USAGE = [
+  'Prune · 本地技能修剪工作台',
+  'node prune.mjs prepare --input <方案.json> --out <新工作目录>',
+  'node prune.mjs serve --run <工作目录> [--port 端口]',
+  'node prune.mjs demo [--out <新演示目录>] [--count 40]',
+  'node prune.mjs --help | --version',
+  '依赖 Node.js >=22.19；不安装依赖、不调用模型。用户在工作台应用后才写入文件或调用宿主插件启停接口。',
+].join('\n');
+
+async function cliVersion() {
+  const text = await fs.readFile(fileURLToPath(new URL('../SKILL.md', import.meta.url)), 'utf8');
+  return /^\s*version:\s*"?([^"\n]+)"?\s*$/m.exec(text)?.[1]?.trim() || 'unknown';
+}
+
 async function main() {
   const [command, ...args] = process.argv.slice(2);
   const option = key => { const i = args.indexOf(`--${key}`); return i >= 0 ? args[i + 1] : undefined; };
+  if (command === '--help' || command === '-h' || command === 'help') { console.log(USAGE); return; }
+  if (command === '--version' || command === '-V') { console.log(await cliVersion()); return; }
   if (command === 'prepare') {
     if (!option('input') || !option('out')) throw new Error('prepare --input <审阅输入.json> --out <新工作目录>');
     const plan = await prepare(await readJSON(option('input')), option('out'));
     console.log(JSON.stringify({ run: path.resolve(option('out')), fingerprint: plan.fingerprint, items: plan.items.length }));
   } else if (command === 'serve') {
     if (!option('run')) throw new Error('serve --run <工作目录> [--port 端口]');
-    const service = await serve(path.resolve(option('run')), { port: Number(option('port') || 0) });
+    const port = option('port') === undefined ? 0 : Number(option('port'));
+    if (!Number.isInteger(port) || port < 0 || port > 65535) throw new Error('--port 必须是 0–65535 的整数');
+    const service = await serve(path.resolve(option('run')), { port });
     console.log(`Prune 工作台：${service.url}\n记录目录：${path.resolve(option('run'))}\n关闭网页不会取消任务；Ctrl+C 等待当前操作完成后关闭服务。`);
     const stop = () => service.close().then(() => process.exit(0)); process.once('SIGINT', stop); process.once('SIGTERM', stop);
   } else if (command === 'demo') {
     const root = option('out') || path.join(os.homedir(), '.prune', 'demos', new Date().toISOString().replaceAll(/[:.]/g, '-'));
     const run = await demo(root, Number(option('count') || 40)); console.log(JSON.stringify({ run, next: `node "${fileURLToPath(import.meta.url)}" serve --run "${run}"` }));
-  } else console.log('Prune · 本地技能修剪工作台\nprepare --input <方案.json> --out <新工作目录>\nserve --run <工作目录> [--port 端口]\ndemo [--out <新演示目录>] [--count 40]\n依赖 Node.js >=22.19；不安装依赖、不调用模型。用户在工作台应用后才写入文件或调用宿主插件启停接口。');
+  } else if (command === undefined) console.log(USAGE);
+  else throw new Error(`未知命令：${command}（使用 --help 查看用法）`);
 }
 if (process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href) main().catch(e => { console.error(e.message); process.exitCode = 1; });
