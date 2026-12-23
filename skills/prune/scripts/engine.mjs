@@ -105,10 +105,13 @@ export async function validatePackage(folder) {
     const content = (await fs.readFile(path.join(folder, file.path), 'utf8'))
       .replace(/^\s*(`{3,}|~{3,})[^\n]*\n[\s\S]*?^\s*\1\s*$/gm, '')
       .replace(/(`+)[\s\S]*?\1/g, '');
-    for (const match of content.matchAll(/!?\[[^\]\n]*\]\(([^)\n]+)\)/g)) {
-      let url = match[1].trim().replace(/^<|>$/g, '').split(/\s+["']/)[0];
+    const urls = [...content.matchAll(/!?\[[^\]\n]*\]\(([^)\n]+)\)/g)].map(match => match[1]);
+    for (const match of content.matchAll(/^ {0,3}\[(?!\^)[^\]\n]+\]:[ \t]*(<[^>\n]+>|[^\s]+)/gm)) urls.push(match[1]);
+    for (let url of urls) {
+      url = url.trim().replace(/^<|>$/g, '').split(/\s+["']/)[0];
       if (/^(?:[a-z][a-z\d+.-]*:|#|\/)/i.test(url)) continue;
-      url = decodeURIComponent(url.split('#')[0]);
+      try { url = decodeURIComponent(url.split(/[?#]/)[0]); }
+      catch { throw new Error(`候选引用编码无效：${file.path} → ${url}`); }
       if (!url) continue;
       const target = path.resolve(folder, path.dirname(file.path), url);
       assert(inside(folder, target) && await exists(target), `候选引用缺失或越界：${file.path} → ${url}`);

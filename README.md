@@ -123,6 +123,8 @@ node scripts/package-prune.mjs .release/local
 
 检查包含公开内容扫描与临时对象的工作台测试；官方宿主插件接口的隔离集成测试需在装有相应宿主的环境单独启用。`packages.json` 只记录相对包路径及文件指纹。
 
+`node skills/prune/scripts/prune.mjs --help` 列出命令与选项；`--version` 输出包内 `SKILL.md` 的版本号。
+
 欢迎提交能复现的缺陷和精简建议；请勿把真实方案、令牌、私有技能内容或本机路径贴到公开 Issue。安全问题见 [SECURITY.md](SECURITY.md)。
 
 基于 Apache-2.0 许可发布。Prune 是独立社区技能，不隶属于 OpenAI 或 Anthropic。
