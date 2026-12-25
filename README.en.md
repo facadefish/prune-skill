@@ -30,8 +30,8 @@
 
 | Capability | Result |
 | --- | --- |
-| Task-aware review | Judge a skill by its contribution to your tasks, model, and host. Preserve useful methods and resources; correct broad triggers, conflicts, and unnecessary procedure. No length-based scoring. |
-| Reviewable choices | Browse source evidence, recommendations, complete candidates, file diffs, and actual execution state in the workbench. |
+| Frequency-first audit | Contrast auto-loaded vs referenced skills, rules, memory, and plugins—prioritizing high-frequency tasks, separating confirmed issues from subjective judgments, treating timestamps as clues only, with no length-based scoring. |
+| Reviewable choices | Browse source evidence, prioritized recommendations, blind-spot disclosures, complete candidates, file diffs, and actual execution state in the workbench. |
 | Reversible files | Freeze fingerprints and backups for independent skills and standalone rule files; detect drift before Apply or Restore. |
 | Whole-plugin controls | Review a plugin as one object. Enable or disable it only through a supported host's official interface, without rewriting plugin internals. |
 

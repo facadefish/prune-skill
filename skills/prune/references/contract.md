@@ -63,7 +63,7 @@ node <Prune目录>/scripts/prune.mjs serve --run <工作目录>
 - `scope` 为 `user`、`project`、`plugin`、`platform`（兼容 `system`）、`unknown`；`kind` 为 `skill`、`plugin` 或 `instruction`。固定平台对象不放候选，在 `coverage` 说明。用途分组不是依赖关系或效果分数。
 - 插件用 `scope:plugin`、`kind:plugin`、唯一 `plugin.id` 和 `changes:[]`。`plugin` 可含 `version`、`components`、`inventoryStatus`、`instructions`，说明整包组成、安装快照与原宿主管理方法。可执行控制计划仅支持完整插件启停；不卸载、更新、撤销服务授权或修改内部文件。缺少正式接口或无法确定目标与作用域时保留为建议，明确阻塞，不伪造成功。
 - 准备候选前核实真实路径、目录自身及祖先的 `.codex-plugin/plugin.json` / `.claude-plugin/plugin.json` 与安装归属；位于 skills 目录不等于独立技能。可复用 `scripts/engine.mjs` 导出的 `protectedSource(path)` 检查执行保护。发现插件归属时归并为完整插件建议，不移除 manifest、不弱化保护，也不用不可执行候选冒充实施完成。
-- 提示词、AGENTS.md / CLAUDE.md 等规则用 `kind:instruction`、`scope:user` 或 `project`、输入 `changes:[]`，在 `sources` 和证据中保留真实文件路径。规则写入仅来自显式可写 revisionDraft，不接收冒充技能目录的候选或任意文件变更清单。
+- 提示词、AGENTS.md / CLAUDE.md 等规则及只读审计的记忆（Memory）/ 运行态上下文用 `kind:instruction`、`scope:user` 或 `project`、输入 `changes:[]`，在 `sources` 和证据中保留真实文件路径。规则写入仅来自显式可写 revisionDraft，不接收冒充技能目录的候选或任意文件变更清单；活记忆库不直接改写。`coverage` 须明确列出本次无法访问、检查或核实的盲区范围。
 - 同一逻辑对象只有一个 ID；同源多入口汇入 `sources` 与相应 `changes`。不同项目的写入路径不能重叠或互相包含，不能为绕过边界扩大来源范围。
 - 独立技能修改的原目录须存在，`candidate` 指向完整独立技能包；停用用 `candidate:null`。合并/拆分作为一个项目处理所有变更：移出原目录用 null，新目录指向候选；新目标已占用即冲突，不能覆盖。保留、未知和仅建议项目可省略 `changes` 或用空数组；有明确结论的本地仅建议项可记录采纳，但显示尚无执行方案，不能应用。需要执行时重新准备含完整候选的新方案，不在采纳后补入变更。
 - 宿主核对保留对象对变更对象的调用，并验证项目可独立应用和恢复。合并/拆分连带的引用迁移，在现有整项变更能够准确表达时纳入同项；否则保留兼容入口、消除跨项依赖或仅提供建议。不能靠建议用户按顺序全选维持正确性，也不扩大对象来源或授权。执行器检查文件与路径，不会自动发现语义依赖。

@@ -1,4 +1,4 @@
 interface:
   display_name: "Prune"
-  short_description: "Review skills; prepare focused revisions when requested"
-  default_prompt: "Use $prune to review the specified skills and related instructions for my tasks and model, showing source-backed recommendations in the workbench. If I ask to implement pruning or optimization, prepare complete candidates and file differences for me to review and apply."
+  short_description: "Audit skills, rules, memory & plugins by task frequency; separate facts from judgments"
+  default_prompt: "Use $prune to perform a read-only audit of the specified skills, AGENTS.md/CLAUDE.md, memory, and whole plugins prioritized by recent high-frequency tasks and model capabilities—contrasting auto-loaded vs referenced context, separating confirmed issues from subjective judgments, and presenting evidence and diffs in the workbench for me to review and apply."
