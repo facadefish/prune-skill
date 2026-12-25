@@ -3,6 +3,8 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
+import { spawnSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
 import { prepare, Workbench, fingerprint, exists, readJSON, writeJSON, validatePackage } from '../skills/prune/scripts/engine.mjs';
 import { serve } from '../skills/prune/scripts/prune.mjs';
 
@@ -396,6 +398,38 @@ test('Prune checks real Markdown references while excluding literal code example
   await validatePackage(candidate);
   await fs.appendFile(path.join(candidate, 'SKILL.md'), '\n[Missing resource](missing.bin)\n');
   await assert.rejects(validatePackage(candidate), /引用缺失/);
+});
+
+test('Prune reports malformed reference encodings and checks reference-style definitions', async t => {
+  const f = await fixture(t, 1), candidate = path.join(f.drafts, 's0'), file = path.join(candidate, 'SKILL.md');
+  const base = await fs.readFile(file, 'utf8');
+  await fs.writeFile(file, base + '\n[Encoded](%E0%A4%A)\n');
+  await assert.rejects(validatePackage(candidate), /候选引用编码无效/);
+  await fs.writeFile(file, base + '\n[Resource][asset]\n\n[asset]: asset.bin\n');
+  await validatePackage(candidate);
+  await fs.writeFile(file, base + '\n[Missing][gone]\n\n[gone]: missing.bin\n');
+  await assert.rejects(validatePackage(candidate), /引用缺失/);
+  await fs.writeFile(file, base + '\nFootnote: [^1]\n\n[^1]: separate notes, not a link target\n');
+  await validatePackage(candidate);
+});
+
+test('Prune CLI answers help and version, rejects an invalid --port and an unknown command', async () => {
+  const cli = fileURLToPath(new URL('../skills/prune/scripts/prune.mjs', import.meta.url));
+  const pkg = JSON.parse(await fs.readFile(new URL('../package.json', import.meta.url), 'utf8'));
+  const runCli = (...args) => spawnSync(process.execPath, [cli, ...args], { encoding: 'utf8' });
+  const help = runCli('--help');
+  assert.equal(help.status, 0);
+  assert.match(help.stdout, /node prune\.mjs prepare --input/);
+  assert.match(help.stdout, /--version/);
+  const version = runCli('--version');
+  assert.equal(version.status, 0);
+  assert.equal(version.stdout.trim(), pkg.version);
+  const badPort = runCli('serve', '--run', path.join(os.tmpdir(), 'unused-prune-run'), '--port', '70000');
+  assert.equal(badPort.status, 1);
+  assert.match(badPort.stderr, /--port 必须是 0–65535 的整数/);
+  const unknown = runCli('nonsense');
+  assert.equal(unknown.status, 1);
+  assert.match(unknown.stderr, /未知命令/);
 });
 
 test('Prune rejects a prepared run redirected into discovery before open or apply', async t => {

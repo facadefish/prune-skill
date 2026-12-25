@@ -2,7 +2,7 @@
 name: prune
 description: Systematically audit or revise skills, custom instructions, AGENTS.md/CLAUDE.md, memory, and related context configurations—contrasting auto-loaded vs actually referenced context, separating confirmed issues from subjective judgments, prioritizing high-frequency tasks and expected impact, and presenting choices in the Prune workbench. Use for explicit skill/context audits or instruction cleanup, not ordinary code refactoring.
 metadata:
-  version: "1.1.0"
+  version: "1.1.1"
 ---
 
 # Prune

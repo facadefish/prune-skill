@@ -2,7 +2,7 @@
 name: prune
 description: 系统性审计或改写 skills、自定义指令、AGENTS.md/CLAUDE.md、记忆（Memory）与其他上下文配置，区分自动加载与实际引用、已确认问题与主观判断，按高频任务与预期收益排序，通过修剪工作台呈现技能、完整插件、规则与记忆的取舍建议供用户选择。用于明确要求技能/上下文审计、指令精简或候选修订；不用于普通代码精简。
 metadata:
-  version: "1.1.0"
+  version: "1.1.1"
 ---
 
 # Prune

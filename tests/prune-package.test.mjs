@@ -60,16 +60,17 @@ test('Both language packages are standalone and preserve the temporary apply/res
   assert.deepEqual(await fs.readFile(path.join(out, 'packages.json')), manifestBefore);
 });
 
-test('Both language instruction sets stay aligned on version 1.1.0 and R10 audit rigor', async () => {
+test('Both language instruction sets stay aligned on package version and R10 audit rigor', async () => {
   const pkg = JSON.parse(await fs.readFile(new URL('../package.json', import.meta.url), 'utf8'));
+  assert.equal(pkg.version, '1.1.1');
   for (const [base, checks] of [
     ['../skills/prune', {
-      skill: [/version:\s*"1\.1\.0"/, /已确认问题/, /主观判断/, /高频高价值任务/, /记忆/],
+      skill: [/version:\s*"1\.1\.1"/, /已确认问题/, /主观判断/, /高频高价值任务/, /记忆/],
       rules: [/## R10/, /已确认问题/, /时间戳/, /盲区/],
       contract: [/记忆/, /coverage/],
     }],
     ['../locales/prune/en', {
-      skill: [/version:\s*"1\.1\.0"/, /confirmed issues/i, /subjective judgments/i, /high-frequency/i, /memory/i],
+      skill: [/version:\s*"1\.1\.1"/, /confirmed issues/i, /subjective judgments/i, /high-frequency/i, /memory/i],
       rules: [/## R10/, /confirmed issues/i, /timestamps/i, /blind spots/i],
       contract: [/memory/i, /coverage/],
     }],

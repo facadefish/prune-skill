@@ -123,4 +123,6 @@ node scripts/package-prune.mjs .release/local
 
 `packages.json` records relative package paths and content fingerprints. Official-host integration checks require an isolated host installation and are opt-in.
 
+`node skills/prune/scripts/prune.mjs --help` lists commands and options; `--version` prints the version from the bundled `SKILL.md`.
+
 Do not include real plans, session tokens, private skill content, or personal file paths in public issues. See [SECURITY.md](SECURITY.md) for private reporting. Apache-2.0 licensed; independent of OpenAI and Anthropic.
