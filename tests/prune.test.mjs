@@ -413,8 +413,9 @@ test('Prune reports malformed reference encodings and checks reference-style def
   await validatePackage(candidate);
 });
 
-test('Prune CLI answers help and version, rejects an invalid --port and an unknown command', () => {
+test('Prune CLI answers help and version, rejects an invalid --port and an unknown command', async () => {
   const cli = fileURLToPath(new URL('../skills/prune/scripts/prune.mjs', import.meta.url));
+  const pkg = JSON.parse(await fs.readFile(new URL('../package.json', import.meta.url), 'utf8'));
   const runCli = (...args) => spawnSync(process.execPath, [cli, ...args], { encoding: 'utf8' });
   const help = runCli('--help');
   assert.equal(help.status, 0);
@@ -422,7 +423,7 @@ test('Prune CLI answers help and version, rejects an invalid --port and an unkno
   assert.match(help.stdout, /--version/);
   const version = runCli('--version');
   assert.equal(version.status, 0);
-  assert.equal(version.stdout.trim(), '1.0.1');
+  assert.equal(version.stdout.trim(), pkg.version);
   const badPort = runCli('serve', '--run', path.join(os.tmpdir(), 'unused-prune-run'), '--port', '70000');
   assert.equal(badPort.status, 1);
   assert.match(badPort.stderr, /--port 必须是 0–65535 的整数/);

@@ -59,3 +59,28 @@ test('Both language packages are standalone and preserve the temporary apply/res
   }
   assert.deepEqual(await fs.readFile(path.join(out, 'packages.json')), manifestBefore);
 });
+
+test('Both language instruction sets stay aligned on package version and R10 audit rigor', async () => {
+  const pkg = JSON.parse(await fs.readFile(new URL('../package.json', import.meta.url), 'utf8'));
+  assert.equal(pkg.version, '1.1.1');
+  for (const [base, checks] of [
+    ['../skills/prune', {
+      skill: [/version:\s*"1\.1\.1"/, /已确认问题/, /主观判断/, /高频高价值任务/, /记忆/],
+      rules: [/## R10/, /已确认问题/, /时间戳/, /盲区/],
+      contract: [/记忆/, /coverage/],
+    }],
+    ['../locales/prune/en', {
+      skill: [/version:\s*"1\.1\.1"/, /confirmed issues/i, /subjective judgments/i, /high-frequency/i, /memory/i],
+      rules: [/## R10/, /confirmed issues/i, /timestamps/i, /blind spots/i],
+      contract: [/memory/i, /coverage/],
+    }],
+  ]) {
+    const skill = await fs.readFile(new URL(`${base}/SKILL.md`, import.meta.url), 'utf8');
+    const rules = await fs.readFile(new URL(`${base}/references/strong-model-review-rules.md`, import.meta.url), 'utf8');
+    const contract = await fs.readFile(new URL(`${base}/references/contract.md`, import.meta.url), 'utf8');
+    assert.match(skill, new RegExp(`version:\\s*"${pkg.version.replace(/\./g, '\\.')}"`));
+    for (const re of checks.skill) assert.match(skill, re);
+    for (const re of checks.rules) assert.match(rules, re);
+    for (const re of checks.contract) assert.match(contract, re);
+  }
+});
